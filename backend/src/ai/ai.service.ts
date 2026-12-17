@@ -18,9 +18,19 @@ export class AiService {
             .get<string>('GROQ_API_KEY')
             ?.trim();
 
+        const model = this.config
+            .get<string>('AI_MODEL')
+            ?.trim();
+
         if (!apiKey) {
             throw new ServiceUnavailableException(
                 'API key AI belum dikonfigurasi.',
+            );
+        }
+
+        if (!model) {
+            throw new ServiceUnavailableException(
+                'Model AI belum dikonfigurasi.',
             );
         }
 
@@ -32,7 +42,7 @@ export class AiService {
             });
 
             const response = await groq.chat.completions.create({
-                model: 'openai/gpt-oss-20b',
+                model,
                 temperature: 0.2,
                 max_completion_tokens: 2048,
                 response_format: {
